@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Camera sign-out desk</title>
+<meta name="claude:search" content="A landscape iPad kiosk for signing two shared party cameras in and out. Guests tap a name card to start a stopwatch, see points lost for late returns, then rest on a ten-minute cooldown. Green and gold damask wallpaper with ivory place cards, plus a password-protected admin panel. Also known as an equipment checkout timer or sign-out sheet.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="New Years 2027">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Display&family=Libre+Caslon+Text:wght@400;700&display=swap">
+<style>
+:root{color-scheme:light;--green:#1f4a38;--green2:#2f6049;--gold:#80601d;--gold2:#9a7830;--card:#fbf8ee;--ink:#22261f;--soft:#5d6256;--brass:#d8b665;--line:#cfc6a8;
+--text:"Libre Caslon Text",Baskerville,Georgia,serif;--show:"Libre Caslon Display",Didot,"Libre Caslon Text",Baskerville,Georgia,serif}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{margin:0;background:var(--green);color:var(--ink);font:16px/1.45 var(--text);overflow:hidden;overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+button,input{font:inherit;color:inherit;touch-action:manipulation}
+button{cursor:pointer}
+h1,h2,h3,p{margin:0;font-weight:400}
+:focus-visible{outline:3px solid var(--brass);outline-offset:3px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+main{position:fixed;inset:0;display:grid;grid-template-columns:1fr 1fr}
+.side{position:relative;display:grid;grid-template-rows:auto minmax(0,1fr);overflow:hidden;background:var(--green);padding:12px 18px 18px}
+.side+.side{background:var(--gold)}
+main::after{content:"";position:absolute;inset:0 auto 0 50%;box-sizing:border-box;width:12px;margin-left:-6px;background:var(--brass);border:solid var(--card);border-width:0 2px}
+.paper{position:absolute;inset:0;width:100%;height:100%}
+.side header,.stage{position:relative}
+.side header{text-align:center;color:var(--card);padding:0 48px 12px;white-space:nowrap}
+.side h1{font:400 36px/1.15 var(--show)}
+.small{padding:6px 10px 10px}
+.small header{padding-bottom:6px}
+main .side:first-child{border-right:6px solid transparent}main .side:last-child{border-left:6px solid transparent}
+.small h1{font-size:22px;line-height:36px}
+.stage{height:100%}
+.names{display:flex;flex-wrap:wrap;gap:var(--g);justify-content:center;align-content:center;height:100%}
+.name{position:relative;width:var(--w);height:var(--h);padding:0;border:0;border-radius:3px;background:var(--card);box-shadow:0 3px 0 rgba(0,0,0,.28);font-size:var(--f);line-height:1.1;display:flex;align-items:center;justify-content:center;gap:var(--ig);white-space:nowrap}
+.name::before{content:"";position:absolute;inset:4px;border:1px solid var(--brass);border-radius:2px;pointer-events:none}
+.tight .name::before{display:none}
+.name:active:not(:disabled){transform:translateY(2px);box-shadow:0 1px 0 rgba(0,0,0,.28)}
+.name:disabled{cursor:default;background:#d9d4bf;color:#4c5046;box-shadow:none;font-size:var(--fr);opacity:1}
+.ring{position:relative;flex:none;width:var(--r);height:var(--r);display:grid;place-items:center;color:var(--ink)}
+.ring b{position:relative;font-weight:400;font-size:calc(var(--r)*.27)}
+.tight .ring b{display:none}
+.ring svg{position:absolute;inset:0;width:100%;height:100%}
+.ring circle{fill:none;stroke-width:4;stroke:#bdb697}
+.tight .ring circle{stroke-width:7}
+.ring circle+circle{stroke:var(--green)}
+.ring .cam{color:#4c5046}
+.out{height:100%;display:grid;place-items:center}
+.placard{width:100%;height:100%;max-width:520px;max-height:640px;background:var(--card);border-radius:4px;box-shadow:0 5px 0 rgba(0,0,0,.28);outline:1px solid var(--brass);outline-offset:-8px;display:grid;grid-template:"who" auto "dial" minmax(0,1fr) "pts" auto "btn" auto/minmax(0,1fr);gap:12px;justify-items:center;align-items:center;padding:26px 28px 28px;text-align:center}
+.placard h2{grid-area:who;font-size:44px;line-height:1.15;max-width:100%;overflow-wrap:anywhere}
+.dial{grid-area:dial;width:100%;height:100%;position:relative;display:grid;place-items:center}
+.dial svg{position:absolute;inset:0;width:100%;height:100%}
+.time{position:relative;font:400 calc(var(--d)*.27)/1 var(--show);display:flex}
+.time i{font-style:normal;width:.56em;text-align:center}.time i.c{width:.3em}
+.time.long{font-size:calc(var(--d)*.2)}
+.pts{grid-area:pts;font-size:36px;line-height:1.2;white-space:nowrap;padding:.12em .5em .16em;border-radius:3px}
+.late .pts{background:var(--ink);color:var(--card)}
+.main{grid-area:btn;width:100%;border:0;border-radius:3px;background:var(--green);color:var(--card);min-height:68px;padding:8px 16px;font-size:22px;line-height:1.2}
+.side+.side .main{background:#66490f}
+.main:active{filter:brightness(1.25)}
+.small .placard{padding:16px;gap:8px;outline-offset:-5px}
+.small .placard h2{font-size:24px}.small .pts{font-size:24px}.small .main{font-size:16px;min-height:48px;padding:6px 8px}
+.small:not(.wide) .placard{max-height:400px}
+.wide .placard{max-width:none;grid-template:"dial who" minmax(0,1fr) "dial pts" auto "dial btn" minmax(0,1fr)/minmax(0,1fr) minmax(0,1fr);column-gap:18px}
+.wide h2{align-self:end}.wide .main{align-self:start}
+.corner{position:fixed;z-index:2;top:11px;left:8px;width:44px;height:44px;border:0;background:none;color:var(--card);display:grid;place-items:center;padding:0}
+#full{left:auto;right:8px}
+.isfull .side{padding-top:34px}.isfull .corner{top:33px}.isfull #gear{left:80px}
+.isfull #full{display:none}
+@media(max-height:420px),(max-width:700px){.corner{top:2px;left:2px}#full{right:2px}}
+</style>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<g id="sprig" fill="none" stroke="currentColor" stroke-width="2"><path d="M0 46C-26 40-38 18-34-14"/>
+<g fill="currentColor" stroke="none"><ellipse cx="-17" cy="47" rx="9" ry="3.6" transform="rotate(12 -17 47)"/><ellipse cx="-14" cy="33" rx="8" ry="3.4" transform="rotate(62 -14 33)"/><ellipse cx="-34" cy="35" rx="9" ry="3.6" transform="rotate(30 -34 35)"/><ellipse cx="-25" cy="17" rx="8" ry="3.4" transform="rotate(80 -25 17)"/><ellipse cx="-44" cy="16" rx="9" ry="3.6" transform="rotate(50 -44 16)"/><ellipse cx="-27" cy="-2" rx="8" ry="3.4" transform="rotate(105 -27 -2)"/><ellipse cx="-43" cy="-5" rx="9" ry="3.6" transform="rotate(68 -43 -5)"/><ellipse cx="-34" cy="-21" rx="9" ry="3.6" transform="rotate(92 -34 -21)"/></g></g>
+<g id="cam" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"><path d="M-19-14h38l4 28h-46z"/><path d="M-23 14h46v7h-46z"/><path d="M-13 21v12h26V21"/><circle cy="1" r="9"/><circle cy="1" r="4" fill="currentColor"/><path d="M-15-9h7M11-9h4"/></g>
+<g id="coupe" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M-17-20h34c0 13-7 19-17 19s-17-6-17-19zM0-1v22M-10 22h20M-14-13h28"/><circle cx="-4" cy="-28" r="1.6"/><circle cx="5" cy="-33" r="2"/><circle cx="1" cy="-41" r="1.5"/></g>
+<g id="tile"><path d="M80 0C80 50 0 60 0 120S80 190 80 240C80 190 160 180 160 120S80 50 80 0M0-120C0-70 80-60 80 0M160-120C160-70 80-60 80 0M0 120C0 70-80 60-80 0" fill="none" stroke="currentColor" stroke-width="3"/>
+<use href="#sprig" x="80" y="122"/><use href="#sprig" transform="translate(80 122) scale(-1 1)"/><use href="#cam" x="80" y="116"/>
+<use href="#coupe" x="0" y="8"/><use href="#coupe" x="160" y="8"/><use href="#coupe" x="0" y="248"/><use href="#coupe" x="160" y="248"/>
+<circle cx="80" cy="0" r="6" fill="currentColor"/><circle cx="80" cy="240" r="6" fill="currentColor"/></g>
+<pattern id="wall0" style="color:#3d7560" patternTransform="scale(.56)" width="160" height="240" patternUnits="userSpaceOnUse"><use href="#tile"/></pattern>
+<pattern id="wall1" style="color:#a98639" patternTransform="scale(.56)" width="160" height="240" patternUnits="userSpaceOnUse"><use href="#tile"/></pattern>
+</defs></svg>
+<main>
+<section class="side" aria-label="Camera 1"><svg class="paper" aria-hidden="true"><rect width="100%" height="100%" fill="url(#wall0)"/></svg><header><h1>Camera 1</h1></header><div class="stage"></div></section>
+<section class="side" aria-label="Camera 2"><svg class="paper" aria-hidden="true"><rect width="100%" height="100%" fill="url(#wall1)"/></svg><header><h1>Camera 2</h1></header><div class="stage"></div></section>
+</main>
+<button class="corner" id="full" aria-label="Full screen"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3" /><path d="M21 8V5a2 2 0 0 0-2-2h-3" /><path d="M3 16v3a2 2 0 0 0 2 2h3" /><path d="M16 21h3a2 2 0 0 0 2-2v-3" /></svg></button>
+<button class="corner" id="gear" aria-label="Admin panel"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915" /><circle cx="12" cy="12" r="3" /></svg></button>
+
+<style>
+#admin{position:fixed;inset:0;z-index:5;background:var(--card);display:grid;grid-template-rows:auto minmax(0,1fr)}
+#admin>header{display:flex;align-items:center;gap:20px;background:var(--green);color:var(--card);padding:12px 20px}
+#admin h2{font:400 32px/1.1 var(--show)}
+.cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));height:100%}
+.cols section{padding:18px 20px;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+.cols section+section{border-left:1px solid var(--line)}
+.cols h3{font-size:22px;margin-bottom:10px}
+.cols h4{font-size:16px;margin:22px 0 4px}
+.cols p{color:var(--soft)}#still{white-space:pre-line}
+table{width:100%;border-collapse:collapse}
+th{text-align:left;font-size:14px;color:var(--soft);font-weight:400}
+td,th{padding:5px 0;border-bottom:1px solid var(--line)}
+#coolT td,#nameT td{height:52px}
+td:last-child,th:last-child{text-align:right}
+.btn{min-height:44px;padding:6px 16px;border:1px solid var(--green);border-radius:3px;background:none;color:var(--green)}
+#admin>header .btn{border-color:var(--card);color:var(--card)}
+.btn:active{background:rgba(0,0,0,.1)}
+.solid{background:var(--ink);border-color:var(--ink);color:var(--card)}
+input{width:100%;min-height:46px;padding:6px 12px;border:1px solid var(--soft);border-radius:3px;background:#fff;font-size:18px;-webkit-user-select:text;user-select:text}
+#addF{display:flex;gap:10px}
+.msg{min-height:24px;margin:6px 0}
+#warn{background:#ead9a5;color:var(--ink);padding:10px 12px;margin-bottom:14px}
+@media(max-width:820px){.cols{display:block;overflow-y:auto}.cols section{overflow:visible}.cols section+section{border-left:0;border-top:1px solid var(--line)}}
+td:first-child{overflow-wrap:anywhere;padding-right:8px}
+dialog{border:0;border-radius:4px;background:var(--card);color:var(--ink);padding:26px 28px;width:min(440px,90vw);outline:1px solid var(--brass);outline-offset:-8px}
+dialog::backdrop{background:rgba(15,28,20,.72)}
+dialog h2{font:400 28px/1.15 var(--show);margin-bottom:10px}
+dialog .row{display:flex;gap:12px;justify-content:flex-end;margin-top:18px}
+</style>
+<div id="admin" hidden>
+<header><button class="btn" id="back">Back</button><h2>Admin panel</h2></header>
+<div class="cols">
+<section><h3>Controls</h3><p id="warn" hidden>This browser is not saving data. A reload will lose tonight's times and points.</p>
+<button class="btn solid" id="reset">Reset everything</button>
+<h4>Active cooldowns</h4><p id="noCool">Nobody is on cooldown.</p>
+<table id="coolT"><thead><tr><th>Name</th><th>Time left</th><th></th></tr></thead><tbody></tbody></table></section>
+<section><h3>End of game</h3><p id="since"></p><p id="still"></p>
+<table id="ptsT"><thead><tr><th>Name</th><th>Points lost</th></tr></thead><tbody></tbody></table></section>
+<section><h3>Settings</h3>
+<form id="addF"><input id="newName" aria-label="New guest name" placeholder="Guest name" maxlength="16" autocomplete="off" autocorrect="off" spellcheck="false"><button class="btn">Add</button></form>
+<p class="msg" id="nameMsg" role="status"></p>
+<table id="nameT"><tbody></tbody></table></section>
+</div></div>
+
+<dialog id="passD"><form id="passF"><h2>Admin password</h2><input id="pass" type="password" aria-label="Admin password" autocomplete="off" autocapitalize="none" autocorrect="off"><p class="msg" id="passMsg" role="alert"></p><div class="row"><button type="button" class="btn" data-close>Cancel</button><button class="btn solid">Enter</button></div></form></dialog>
+<dialog id="noteD"><h2 id="noteH"></h2><p id="noteP"></p><div class="row"><button class="btn solid" data-close>Close</button></div></dialog>
+<dialog id="askD"><h2 id="askH"></h2><p id="askP"></p><div class="row"><button class="btn" data-close>Cancel</button><button class="btn solid" id="askY"></button></div></dialog>
+
+<script>
+{
+const PASSWORD = 'Burlone';
+const MIN = 60000, FREE = 5 * MIN, COOLDOWN = 10 * MIN, MAX_NAMES = 48, KEY = 'camera-desk-v1';
+const TAP_GUARD = 800; // ignore a double tap that lands on the control replacing the one just pressed
+const DEFAULT_NAMES = ['Jon','Harry','Ana','Corey','Em','Darrick','Zack','Caroline','Lucas','Paul','Piper','Sam','Paige','Sandro','Eric','Micah','JLar'];
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+const sorted = list => [...list].sort((a, b) => a.localeCompare(b, 'en', {sensitivity: 'base'}));
+const dict = o => Object.assign(Object.create(null), o);
+const pad = n => String(n).padStart(2, '0');
+
+/* ---------- State: only timestamps are stored, so a reload never loses time ---------- */
+const fresh = names => ({names: sorted(names), lost: dict(), cool: dict(), out: [null, null], since: Date.now()});
+let saving = true;
+const load = () => {
+  try {
+    const s = JSON.parse(localStorage.getItem(KEY));
+    if (s && Array.isArray(s.names) && Array.isArray(s.out)) return {...s, lost: dict(s.lost), cool: dict(s.cool)};
+  } catch (e) { console.warn('Could not load saved state', e); }
+  return fresh(DEFAULT_NAMES);
+};
+const save = () => {
+  try { localStorage.setItem(KEY, JSON.stringify(state)); saving = true; }
+  catch (e) { saving = false; console.warn('Could not save state', e); }
+};
+let state = load();
+save();
+
+/* ---------- Rules ---------- */
+const pointsLost = ms => ms < FREE ? 0 : Math.floor(ms / MIN) - 4;
+const pointsText = n => `-${n} ${n === 1 ? 'pt.' : 'pts.'}`;
+const elapsed = o => Math.max(0, Date.now() - o.start);
+const coolLeft = name => Math.max(0, (state.cool[name] || 0) - Date.now());
+const holding = name => state.out.findIndex(o => o && o.name === name);
+const upTime = ms => { const s = Math.floor(ms / 1000), h = Math.floor(s / 3600); return `${h ? h + ':' : ''}${pad(Math.floor(s / 60) % 60)}:${pad(s % 60)}`; };
+const downTime = ms => { const s = Math.ceil(ms / 1000); return `${Math.floor(s / 60)}:${pad(s % 60)}`; };
+
+/* ---------- Main screen ---------- */
+const sides = [...document.querySelectorAll('.side')].map(el => ({el, stage: el.querySelector('.stage'), changed: 0}));
+const RING = 2 * Math.PI * 20, DIAL = 2 * Math.PI * 90;
+const ticks = Array.from({length: 60}, (_, i) => `<path d="M100 ${i % 5 ? 21 : 17}V25" transform="rotate(${i * 6} 100 100)" stroke="#5d6256" stroke-width="${i % 5 ? 1 : 2}"/>`).join('');
+
+const card = name => {
+  const at = holding(name), n = esc(name);
+  const slot = inner => `<span class="ring">${inner}</span>`;
+  if (at >= 0) return `<button class="name" disabled aria-label="${n} has camera ${at + 1}"><span>${n}</span>${slot('<svg class="cam" viewBox="-27 -25 54 62"><use href="#cam"/></svg>')}</button>`;
+  if (coolLeft(name)) return `<button class="name" disabled data-cool="${n}"><span>${n}</span>${slot(`<svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="20"/><circle cx="24" cy="24" r="20" stroke-dasharray="${RING}" transform="rotate(-90 24 24)"/></svg><b></b>`)}</button>`;
+  return `<button class="name" data-take="${n}">${n}</button>`;
+};
+const placard = (o, i) => `<div class="out"><div class="placard"><h2>${esc(o.name)}</h2>
+<div class="dial"><svg viewBox="4 4 192 192" aria-hidden="true">${ticks}<circle cx="100" cy="100" r="90" fill="none" stroke="#ddd5b8" stroke-width="8"/><circle class="arc" cx="100" cy="100" r="90" fill="none" stroke="${i ? '#80601d' : '#1f4a38'}" stroke-width="8" stroke-dasharray="${DIAL}" transform="rotate(-90 100 100)"/></svg><div class="time" role="timer"></div></div>
+<div class="pts"></div><button class="main" data-return>I’ve returned the camera</button></div></div>`;
+
+const drawSide = i => {
+  const s = sides[i], o = state.out[i];
+  s.stage.innerHTML = o ? placard(o, i) : `<div class="names">${state.names.map(card).join('')}</div>`;
+  fit(i);
+};
+const signature = () => state.names.map(n => coolLeft(n) > 0 ? 1 : 0).join('');
+let drawn = '';
+const draw = () => { drawn = signature(); drawSide(0); drawSide(1); tick(); };
+
+/* Measure, then size: names get the largest type at which the longest one fits its card beside the cooldown ring. */
+const pen = document.createElement('canvas').getContext('2d');
+const fit = i => {
+  const {el, stage} = sides[i], n = state.names.length, set = (k, v) => el.style.setProperty(k, v + 'px');
+  el.classList.toggle('small', el.clientWidth < 420 || el.clientHeight < 440);
+  const box = stage.getBoundingClientRect(), W = Math.floor(box.width), H = Math.floor(box.height); // clientWidth rounds up, which wraps rows
+  if (W <= 0 || H <= 0) return;
+  el.classList.toggle('wide', W > H * 1.15);
+  const dial = stage.querySelector('.dial');
+  if (dial) { set('--d', Math.min(dial.clientWidth, dial.clientHeight)); return; }
+  if (!n) return;
+  pen.font = `100px ${getComputedStyle(document.body).fontFamily}`;
+  const widest = Math.max(...state.names.map(x => pen.measureText(x).width)) / 100;
+  const gap = Math.floor(Math.max(5, Math.min(16, Math.min(W, H) * .028))); // whole pixels, or rounding can wrap a row
+  let best = {score: -1};
+  for (let c = 1; c <= 8; c++) {
+    const r = Math.ceil(n / c), w = Math.min(300, Math.floor((W - gap * (c - 1)) / c)), h = Math.min(130, Math.floor((H - gap * (r - 1)) / r));
+    const side = Math.max(5, Math.min(20, w * .1)), ring = Math.min(58, h - 12, w * .3), ig = Math.min(8, w * .04);
+    const f = Math.min(36, (w - 2 * side) / widest, h * .56), fr = Math.min(f, (w - Math.max(6, side) - ring - ig) / widest);
+    const score = Math.min(f, fr * 1.5) + Math.min(w / 2, h) / 1000;
+    if (score > best.score) best = {score, w, h, ring, ig, f, fr};
+  }
+  set('--g', gap); set('--w', best.w); set('--h', best.h); set('--r', best.ring); set('--ig', best.ig); set('--f', best.f); set('--fr', best.fr);
+  el.classList.toggle('tight', best.ring < 40);
+};
+
+const tick = () => {
+  if (signature() !== drawn) { draw(); return; }
+  state.out.forEach((o, i) => {
+    if (!o) return;
+    const st = sides[i].stage, ms = elapsed(o), lost = pointsLost(ms), t = upTime(ms), time = st.querySelector('.time');
+    if (time.dataset.t !== t) {
+      time.dataset.t = t;
+      time.classList.toggle('long', t.length > 5);
+      time.innerHTML = [...t].map(c => `<i${c === ':' ? ' class="c"' : ''}>${c}</i>`).join('');
+      st.querySelector('.pts').textContent = pointsText(lost);
+      st.querySelector('.placard').classList.toggle('late', lost > 0);
+      fit(i);
+    }
+    st.querySelector('.arc').style.strokeDashoffset = DIAL * (1 - Math.min(1, ms / FREE));
+  });
+  document.querySelectorAll('[data-cool]').forEach(b => {
+    const left = coolLeft(b.dataset.cool);
+    b.querySelector('b').textContent = downTime(left);
+    b.querySelectorAll('circle')[1].style.strokeDashoffset = RING * (1 - left / COOLDOWN);
+  });
+  if (!$('admin').hidden) tickAdmin();
+};
+
+sides.forEach((s, i) => s.stage.addEventListener('click', e => {
+  const b = e.target.closest('button');
+  if (!b || Date.now() - s.changed < TAP_GUARD) return;
+  if ('take' in b.dataset) {
+    const name = b.dataset.take;
+    if (state.out[i] || coolLeft(name) || holding(name) >= 0) return;
+    state.out[i] = {name, start: Date.now()};
+  } else if ('return' in b.dataset) {
+    const o = state.out[i];
+    if (!o) return;
+    state.lost[o.name] = (state.lost[o.name] || 0) + pointsLost(elapsed(o));
+    state.cool[o.name] = Date.now() + COOLDOWN;
+    state.out[i] = null;
+  } else return;
+  s.changed = Date.now();
+  save(); draw();
+}));
+
+/* ---------- Full screen ---------- */
+const root = document.documentElement, fullNow = () => document.fullscreenElement || document.webkitFullscreenElement;
+const canFull = !!(root.requestFullscreen || root.webkitRequestFullscreen);
+const installed = navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
+const framed = window.self !== window.top;
+$('full').hidden = installed || (!canFull && framed); // iPhone: no full screen API, only the Home Screen route, which needs the page's own address
+const note = (title, text) => { $('noteH').textContent = title; $('noteP').textContent = text; $('noteD').showModal(); };
+$('full').addEventListener('click', async () => {
+  if (!canFull) { note('Full screen', 'Tap Share, then Add to Home Screen. Open it from the new icon.'); return; }
+  try { await enterFull(); } catch (e) { console.warn('Full screen refused', e); note('Full screen was refused', e.message || 'Unknown error'); }
+});
+for (const ev of ['fullscreenchange', 'webkitfullscreenchange']) document.addEventListener(ev, () => root.classList.toggle('isfull', !!fullNow()));
+
+/* ---------- Dialogs ---------- */
+document.querySelectorAll('[data-close]').forEach(b => b.addEventListener('click', () => b.closest('dialog').close()));
+let onYes = null;
+const ask = (title, text, yes, then) => {
+  $('askH').textContent = title; $('askP').textContent = text; $('askY').textContent = yes; onYes = then;
+  if (!$('askD').open) $('askD').showModal();
+};
+$('askY').addEventListener('click', () => { const f = onYes; onYes = null; $('askD').close(); if (f) f(); });
+
+let resume = false; // typing is blocked in iPad full screen, so step out for the admin panel and back in after
+const enterFull = () => { const go = root.requestFullscreen || root.webkitRequestFullscreen; return go ? Promise.resolve(go.call(root)) : Promise.reject(new Error('Full screen is not supported')); };
+const leaveFull = async () => { if (fullNow()) { resume = true; await (document.exitFullscreen || document.webkitExitFullscreen).call(document); } };
+const backToFull = () => { if (resume) { resume = false; enterFull().catch(e => console.warn('Could not return to full screen', e)); } };
+$('passD').addEventListener('close', () => { if ($('admin').hidden) backToFull(); });
+$('gear').addEventListener('click', async () => { try { await leaveFull(); } catch (e) { console.warn('Could not leave full screen', e); } $('pass').value = ''; $('passMsg').textContent = ''; $('passD').showModal(); $('pass').focus(); });
+$('passF').addEventListener('submit', e => {
+  e.preventDefault();
+  const ok = $('pass').value.trim() === PASSWORD;
+  $('pass').value = '';
+  if (!ok) { $('passMsg').textContent = 'That is not the password.'; $('pass').focus(); return; }
+  $('pass').blur(); $('nameMsg').textContent = ''; $('newName').value = '';
+  $('admin').hidden = false; $('passD').close(); drawAdmin();
+});
+$('back').addEventListener('click', () => { document.activeElement.blur(); $('admin').hidden = true; draw(); backToFull(); });
+
+/* ---------- Admin panel ---------- */
+let cooling = '';
+const activeCooldowns = () => sorted(Object.keys(state.cool).filter(coolLeft));
+const drawCooldowns = () => {
+  const list = activeCooldowns();
+  cooling = list.join('\n');
+  $('noCool').hidden = list.length > 0; $('coolT').hidden = !list.length;
+  $('coolT').tBodies[0].innerHTML = list.map(n => `<tr><td>${esc(n)}</td><td data-left="${esc(n)}"></td><td><button class="btn" data-bypass="${esc(n)}">Bypass</button></td></tr>`).join('');
+};
+const tickAdmin = () => {
+  if (activeCooldowns().join('\n') !== cooling) drawCooldowns();
+  document.querySelectorAll('[data-left]').forEach(td => { td.textContent = downTime(coolLeft(td.dataset.left)); });
+  $('still').textContent = state.out.map((o, i) => o ? `Not yet counted: ${o.name}, camera ${i + 1}, ${pointsText(pointsLost(elapsed(o)))}` : '').filter(Boolean).join('\n');
+};
+const drawAdmin = () => {
+  $('warn').hidden = saving;
+  $('since').textContent = 'Since ' + new Date(state.since).toLocaleString('en-US', {month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit'});
+  const gone = Object.keys(state.lost).filter(n => state.lost[n] && !state.names.includes(n)); // removed guests keep their losses on the tally
+  const all = sorted([...state.names, ...gone]);
+  $('ptsT').tBodies[0].innerHTML = all.map(n => `<tr><td>${esc(n)}${gone.includes(n) ? ' (removed)' : ''}</td><td>${state.lost[n] || 0}</td></tr>`).join('');
+  $('nameT').tBodies[0].innerHTML = state.names.map(n => `<tr><td>${esc(n)}</td><td><button class="btn" data-remove="${esc(n)}" aria-label="Remove ${esc(n)}">Remove</button></td></tr>`).join('');
+  drawCooldowns(); tickAdmin();
+};
+const commit = () => { save(); drawAdmin(); };
+
+$('reset').addEventListener('click', () => ask('Reset everything?', 'Clears cameras, cooldowns and points. Keeps the guest list.', 'Continue',
+  () => ask('Are you certain?', 'This cannot be undone.', 'Yes, reset everything', () => { state = fresh(state.names); commit(); draw(); })));
+$('coolT').addEventListener('click', e => { const b = e.target.closest('[data-bypass]'); if (b) { delete state.cool[b.dataset.bypass]; commit(); } });
+$('nameT').addEventListener('click', e => {
+  const b = e.target.closest('[data-remove]');
+  if (!b) return;
+  const name = b.dataset.remove, at = holding(name);
+  if (at >= 0) { $('nameMsg').textContent = `${name} has camera ${at + 1}. Return it first.`; return; }
+  state.names = state.names.filter(n => n !== name);
+  $('nameMsg').textContent = `Removed ${name}.`;
+  commit();
+});
+$('addF').addEventListener('submit', e => {
+  e.preventDefault();
+  const name = $('newName').value.trim().replace(/\s+/g, ' ');
+  if (!name) return;
+  if (state.names.some(n => n.toLowerCase() === name.toLowerCase())) { $('nameMsg').textContent = `${name} is already on the list.`; return; }
+  if (state.names.length >= MAX_NAMES) { $('nameMsg').textContent = `The list holds ${MAX_NAMES} names at most.`; return; }
+  state.names = sorted([...state.names, name]);
+  $('newName').value = ''; $('nameMsg').textContent = `Added ${name}.`;
+  commit();
+});
+
+/* ---------- Keep the iPad awake where the browser allows it ---------- */
+let lock = null;
+const stayAwake = async () => {
+  if (!navigator.wakeLock || (lock && !lock.released) || document.hidden) return;
+  try { lock = await navigator.wakeLock.request('screen'); } catch (e) { console.info('Wake lock unavailable; set Auto-Lock to Never', e.name); }
+};
+document.addEventListener('click', stayAwake);
+document.addEventListener('visibilitychange', () => { stayAwake(); tick(); });
+
+const resize = new ResizeObserver(() => { fit(0); fit(1); });
+sides.forEach(s => resize.observe(s.stage));
+document.fonts.ready.then(() => { fit(0); fit(1); });
+document.fonts.addEventListener?.('loadingdone', () => { fit(0); fit(1); });
+draw();
+setInterval(tick, 200);
+}
+</script>
+</body>
+</html>
