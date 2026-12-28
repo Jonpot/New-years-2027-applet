@@ -4,10 +4,9 @@
 <meta charset="utf-8">
 <title>Camera sign-out desk</title>
 <meta name="claude:search" content="A landscape iPad kiosk for signing two shared party cameras in and out. Guests tap a name card to start a stopwatch, see points lost for late returns, then rest on a ten-minute cooldown. Green and gold damask wallpaper with ivory place cards, plus a password-protected admin panel. Also known as an equipment checkout timer or sign-out sheet.">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" id="view" content="width=device-width,initial-scale=1">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="New Years 2027">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Display&family=Libre+Caslon+Text:wght@400;700&display=swap">
 <style>
@@ -27,7 +26,7 @@ h1,h2,h3,p{margin:0;font-weight:400}
 </head>
 <body>
 <style>
-main{position:fixed;inset:0;display:grid;grid-template-columns:1fr 1fr}
+main{position:absolute;inset:0;display:grid;grid-template-columns:1fr 1fr}
 .side{position:relative;display:grid;grid-template-rows:auto minmax(0,1fr);overflow:hidden;background:var(--green);padding:12px 18px 18px}
 .side+.side{background:var(--gold)}
 main::after{content:"";position:absolute;inset:0 auto 0 50%;box-sizing:border-box;width:12px;margin-left:-6px;background:var(--brass);border:solid var(--card);border-width:0 2px}
@@ -72,7 +71,7 @@ main .side:first-child{border-right:6px solid transparent}main .side:last-child{
 .small:not(.wide) .placard{max-height:400px}
 .wide .placard{max-width:none;grid-template:"dial who" minmax(0,1fr) "dial pts" auto "dial btn" minmax(0,1fr)/minmax(0,1fr) minmax(0,1fr);column-gap:18px}
 .wide h2{align-self:end}.wide .main{align-self:start}
-.corner{position:fixed;z-index:2;top:11px;left:8px;width:44px;height:44px;border:0;background:none;color:var(--card);display:grid;place-items:center;padding:0}
+.corner{position:absolute;z-index:2;top:11px;left:8px;width:44px;height:44px;border:0;background:none;color:var(--card);display:grid;place-items:center;padding:0}
 #full{left:auto;right:8px}
 .isfull .side{padding-top:34px}.isfull .corner{top:33px}.isfull #gear{left:80px}
 .isfull #full{display:none}
@@ -98,7 +97,7 @@ main .side:first-child{border-right:6px solid transparent}main .side:last-child{
 <button class="corner" id="gear" aria-label="Admin panel"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915" /><circle cx="12" cy="12" r="3" /></svg></button>
 
 <style>
-#admin{position:fixed;inset:0;z-index:5;background:var(--card);display:grid;grid-template-rows:auto minmax(0,1fr)}
+#admin{position:absolute;inset:0;z-index:5;background:var(--card);display:grid;grid-template-rows:auto minmax(0,1fr)}
 #admin>header{display:flex;align-items:center;gap:20px;background:var(--green);color:var(--card);padding:12px 20px}
 #admin h2{font:400 32px/1.1 var(--show)}
 .cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));height:100%}
@@ -151,7 +150,7 @@ dialog .row{display:flex;gap:12px;justify-content:flex-end;margin-top:18px}
 const PASSWORD = 'Burlone';
 const MIN = 60000, FREE = 5 * MIN, COOLDOWN = 10 * MIN, MAX_NAMES = 48, KEY = 'camera-desk-v1';
 const TAP_GUARD = 800; // ignore a double tap that lands on the control replacing the one just pressed
-const DEFAULT_NAMES = ['Jon','Harry','Ana','Corey','Em','Darrick','Zack','Caroline','Lucas','Paul','Piper','Sam','Paige','Sandro','Eric','Micah','JLar'];
+const DEFAULT_NAMES = ['Jon','Harry','Ana','Corey','Em','Darrick','Zach','Caroline','Lucas','Paul','Piper','Sam','Paige','Sandro','Eric','Micah','JLar'];
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
@@ -371,6 +370,17 @@ const stayAwake = async () => {
 };
 document.addEventListener('click', stayAwake);
 document.addEventListener('visibilitychange', () => { stayAwake(); tick(); });
+
+/* ---------- iOS Home Screen apps can keep a stale offset after a rotation or the keyboard, so taps land below the buttons ---------- */
+const settle = () => {
+  if (document.activeElement.matches('input')) return;
+  const view = $('view'), was = 'width=device-width,initial-scale=1';
+  window.scrollTo(0, 0);
+  view.content = was + ',viewport-fit=cover'; // changing this makes iOS measure the screen again
+  requestAnimationFrame(() => { view.content = was; window.scrollTo(0, 0); });
+};
+const settleSoon = () => { if (installed) for (const ms of [60, 450]) setTimeout(settle, ms); };
+for (const ev of ['orientationchange', 'pageshow', 'focusout']) window.addEventListener(ev, settleSoon);
 
 const resize = new ResizeObserver(() => { fit(0); fit(1); });
 sides.forEach(s => resize.observe(s.stage));
